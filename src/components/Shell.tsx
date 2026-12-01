@@ -45,19 +45,25 @@ const NAV: { group: string; items: NavItem[] }[] = [
   ] },
 ]
 
+
 export function Logo({ compact }: { compact?: boolean }) {
   return (
     <Link to="/" className="flex items-center gap-2.5" aria-label="QPay home">
-      <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-brand text-app">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M14.5 14.5 20 20" />
-        </svg>
-      </span>
-      {!compact && <span className="text-[20px] font-semibold tracking-[-0.03em]">QPay</span>}
+      <img
+        src="/qpay-logo.png"
+        alt="QPay"
+        className="h-9 w-9 object-contain"
+        style={{ filter: 'sepia(1) saturate(5) hue-rotate(125deg) brightness(0.85)' }}
+      />
+      {!compact && (
+        <span className="text-[20px] font-semibold tracking-[-0.03em]">
+          QPay
+        </span>
+      )}
     </Link>
   )
 }
+
 
 function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   return (
@@ -206,7 +212,25 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <div className="border-b border-line px-[var(--gutter)] py-2 md:hidden"><SearchBar /></div>
-        <main className="mx-auto w-full max-w-content px-[var(--gutter)] py-8 lg:py-10">{children}</main>
+       
+<main className="relative isolate mx-auto min-h-[calc(100vh-64px)] w-full max-w-content overflow-hidden px-[var(--gutter)] py-8 lg:py-10">
+  {/* Mirrored QPay watermark */}
+  <img
+    src="/qpay-logo.png"
+    alt=""
+    aria-hidden="true"
+    className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[520px] w-[520px] max-w-none -translate-x-1/2 -translate-y-1/2 scale-x-[-1] object-contain opacity-[0.12]"
+    style={{
+      filter: 'sepia(1) saturate(5) hue-rotate(125deg) brightness(0.85)',
+    }}
+  />
+
+  {/* Page content stays above the watermark */}
+  <div className="relative z-10">
+    {children}
+  </div>
+</main>
+
       </div>
     </div>
   )
