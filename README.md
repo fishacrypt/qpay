@@ -2,8 +2,6 @@
 
 Stablecoin payments and programmable commerce powered by QDay. QPay lets merchants and individuals request, receive, verify and manage tUSD8 payments on QDay Aevum Testnet: send and receive payments, QR codes and payment links, invoices with a customer checkout page, merchant analytics, and a built-in transaction explorer.
 
-Built with [Arc Studio](https://studio.arc.io)
-
 ## Tech stack
 
 - React 18, Vite, TypeScript, Tailwind CSS
