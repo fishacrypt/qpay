@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --gutter: 12px;
+  --shell-sidebar: 252px;
+  --shell-header: 64px;
+}
+@media (min-width: 768px) {
+  :root { --gutter: 24px; }
+}
+@media (min-width: 1536px) {
+  :root { --gutter: 48px; }
+}
+
+* { box-sizing: border-box; }
+
+html, body { background: #F5F7F6; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: #17211F;
+  font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: rgba(0, 219, 188, 0.3); }
+
+input, select, textarea, button { font: inherit; color: inherit; }
+input::placeholder, textarea::placeholder { color: rgba(23, 33, 31, 0.42); }
+
+:focus-visible { outline: 1px solid #00dbbc; outline-offset: 2px; }
+
+/* Quiet, low-contrast scrollbars keep dense explorer views unobtrusive. */
+* { scrollbar-width: thin; scrollbar-color: rgba(23,33,31,0.2) transparent; }
+
+@layer components {
+  .card { @apply rounded-[12px] border border-line bg-surface; }
+  .label { @apply font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-ink-3; }
+  .num { @apply font-mono tabular-nums; }
+  .field {
+    @apply w-full rounded-[9px] border border-line-2 bg-field px-3.5 py-3 text-sm text-ink outline-none transition-colors;
+  }
+  .field:focus { border-color: #00dbbc; }
+  .btn {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[9px] px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary { @apply bg-brand text-[#07110e] hover:bg-[#33e3ca]; }
+  .btn-ghost { @apply border border-line-2 bg-wash-2 text-ink hover:bg-wash-hover/50; }
+  .btn-danger { @apply bg-danger-soft text-danger hover:bg-danger/20; }
+  .th { @apply px-4 py-2 text-left font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-ink-3; }
+  .td { @apply px-4 py-3 font-mono text-[13px] text-ink; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.09) 37%, rgba(255,255,255,0.04) 63%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 7px;
+}
+
+/* ConnectKit modal sits above the shell. */
+[data-ck] { font-family: 'Manrope', sans-serif; }
+
+
+/* Light TaoStats-inspired surface: override legacy dark utility classes safely. */
+:root { color-scheme: light; }
+body, #root { background: #F5F7F6; color: #17211F; }
+.bg-app { background-color: #F5F7F6 !important; }
+.bg-surface { background-color: #FFFFFF !important; }
+.bg-raised { background-color: #F0F3F2 !important; }
+.bg-field { background-color: #F8FAF9 !important; }
+.text-white { color: #17211F !important; }
+.border-line { border-color: rgba(23,33,31,.10) !important; }
+.border-line-2 { border-color: rgba(23,33,31,.15) !important; }
+.bg-wash, .bg-wash-2 { background-color: rgba(23,33,31,.035) !important; }
+.bg-wash-3 { background-color: rgba(23,33,31,.06) !important; }
+.hover\:bg-wash-hover\/50:hover {
+  background-color: rgba(23,33,31,.09) !important;
+}
+.text-ink-2 { color: rgba(23,33,31,.68) !important; }
+.text-ink-3 { color: rgba(23,33,31,.48) !important; }
+.text-ink-4 { color: rgba(23,33,31,.38) !important; }
+input, select, textarea { color: #17211F; }
+::selection { color: #10201D; background: rgba(0,184,156,.22); }

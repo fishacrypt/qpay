@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Local databases and backups
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Build output
+dist/
+
+# Logs
+*.log
+*.jsonl
+
+# Local tooling
+.DS_Store
+Thumbs.db
+
+# Foundry generated output
+contracts/out/
+contracts/cache/
+contracts/broadcast/
