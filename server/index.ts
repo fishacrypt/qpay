@@ -6,7 +6,7 @@ import { getInvoiceByRef, getPaymentForInvoice, reconcilePending, submitPayment,
 import { QDAY_CHAIN_ID, TUSD8_ADDRESS, isHexHash, parseTusd8 } from '../src/lib/qday'
 import type { Hex } from 'viem'
 
-const PORT = Number(process.env.QPAY_PORT || 3001)
+const PORT = Number(process.env.QPAY_PORT || process.env.PORT || 3001)
 const MAX_AMOUNT = 1_000_000_000n * 1_000_000n // 1e9 tUSD8 in base units
 const DAY = 86_400_000
 
