@@ -1,8 +1,8 @@
 {
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "https://qpay-api-production.up.railway.app/$1"
+      "source": "/api/:path*",
+      "destination": "https://qpay-api-production.up.railway.app/:path*"
     },
     {
       "source": "/(.*)",
