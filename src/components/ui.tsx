@@ -1,8 +1,10 @@
+
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Copy, ExternalLink, Inbox, Loader2 } from 'lucide-react'
 import { clsx } from 'clsx'
-import { explorerAddressUrl, explorerTxUrl } from '@/lib/qday'
+import { explorerAddressUrl, explorerTxUrl, QDAY_CHAIN_ID } from '@/lib/qday'
+import { QMS_CHAIN_ID, QMS_EXPLORER_URL } from '@/lib/qms'
 import { short, shortHash } from '@/lib/format'
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
@@ -57,6 +59,7 @@ const BADGE: Record<string, string> = {
   failed: 'bg-danger-soft text-danger',
   neutral: 'bg-wash-3 text-ink-2',
 }
+
 export function Badge({ status, children }: { status: string; children?: ReactNode }) {
   return (
     <span className={clsx('inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em]', BADGE[status] ?? BADGE.neutral)}>
@@ -92,7 +95,21 @@ export function AddressLink({ address, full, className }: { address: string; ful
   )
 }
 
-export function TxLink({ hash, className }: { hash: string; className?: string }) {
+export function TxLink({ hash, className, chainId = QDAY_CHAIN_ID }: { hash: string; className?: string; chainId?: number }) {
+  if (chainId === QMS_CHAIN_ID) {
+    return (
+      <a
+        href={`${QMS_EXPLORER_URL}/tx/${hash}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={clsx('num text-brand hover:underline', className)}
+        title={hash}
+      >
+        {shortHash(hash)}
+      </a>
+    )
+  }
+
   return (
     <Link to={`/tx/${hash}`} className={clsx('num text-brand hover:underline', className)} title={hash}>
       {shortHash(hash)}
@@ -108,8 +125,15 @@ export function ExtLink({ href, children, className }: { href: string; children:
     </a>
   )
 }
-export const ExplorerTx = ({ hash }: { hash: string }) => <ExtLink href={explorerTxUrl(hash)}>View on QDay Explorer</ExtLink>
-export const ExplorerAddr = ({ address }: { address: string }) => <ExtLink href={explorerAddressUrl(address)}>View on QDay Explorer</ExtLink>
+
+export const ExplorerTx = ({ hash, chainId = QDAY_CHAIN_ID }: { hash: string; chainId?: number }) =>
+  chainId === QMS_CHAIN_ID
+    ? <ExtLink href={`${QMS_EXPLORER_URL}/tx/${hash}`}>View on QMSScan</ExtLink>
+    : <ExtLink href={explorerTxUrl(hash)}>View on QDay Explorer</ExtLink>
+
+export const ExplorerAddr = ({ address }: { address: string }) => (
+  <ExtLink href={explorerAddressUrl(address)}>View on QDay Explorer</ExtLink>
+)
 
 export function Empty({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
   return (
@@ -131,7 +155,6 @@ export function ErrorNote({ children }: { children: ReactNode }) {
 export function Spinner({ className }: { className?: string }) {
   return <Loader2 size={16} className={clsx('animate-spin', className)} />
 }
-
 
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { id: T; label: string }[] }) {
   return (
@@ -155,7 +178,6 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
     </div>
   )
 }
-
 
 export function Table({ head, children }: { head: ReactNode[]; children: ReactNode }) {
   return (

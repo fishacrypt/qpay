@@ -44,8 +44,7 @@ createRoot(document.getElementById('root')!).render(
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
         <ConnectKitProvider
-          theme="light"
-          customTheme={{
+  customTheme={{
             '--ck-font-family': "'Manrope', sans-serif",
             '--ck-body-background': '#FFFFFF',
             '--ck-body-color': '#17211F',
