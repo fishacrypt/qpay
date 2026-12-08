@@ -3,7 +3,18 @@ import { db, randomHex, type InvoiceRow, type PaymentRow } from './db'
 import { authenticate, createNonce, createSession, destroySession } from './auth'
 import { client, assertCorrectNetwork } from './chain'
 import { getInvoiceByRef, getPaymentForInvoice, reconcilePending, submitPayment, sweepExpired } from './payments'
-import { QDAY_CHAIN_ID, TUSD8_ADDRESS, isHexHash, parseTusd8 } from '../src/lib/qday'
+import {
+  QDAY_CHAIN_ID,
+  TUSD8_ADDRESS,
+  isHexHash,
+  parseTusd8,
+} from '../src/lib/qday'
+
+import {
+  QMS_CHAIN_ID,
+  QMS_TOKEN,
+  QMS_EXPLORER_URL,
+} from '../src/lib/qms'
 import type { Hex } from 'viem'
 
 const PORT = Number(process.env.QPAY_PORT || process.env.PORT || 3001)
@@ -52,8 +63,14 @@ function serializeInvoice(inv: InvoiceRow, owner: boolean) {
     expiresAt: inv.expires_at,
     paidAt: inv.paid_at,
     pendingTx: inv.pending_tx,
-    token: TUSD8_ADDRESS,
-    chainId: QDAY_CHAIN_ID,
+    token: inv.token_address,
+chainId: inv.chain_id,
+tokenSymbol: inv.chain_id === QMS_CHAIN_ID ? QMS_TOKEN.symbol : 'tUSD8',
+tokenName: inv.chain_id === QMS_CHAIN_ID ? QMS_TOKEN.name : 'tUSD8',
+explorerUrl:
+  inv.chain_id === QMS_CHAIN_ID
+    ? QMS_EXPLORER_URL
+    : 'https://explorer.testnet.qday.network',
     payment: serializePayment(getPaymentForInvoice(inv.id)),
   }
 }
@@ -112,7 +129,24 @@ async function handle(req: Request): Promise<Response> {
     if (!description) return fail(400, 'Description is required (max 240 characters).')
     if (b.customerEmail && (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return fail(400, 'Customer email is not valid.')
     const amount = typeof b.amount === 'string' ? parseTusd8(b.amount) : null
-    if (!amount || amount > MAX_AMOUNT) return fail(400, 'Amount must be a positive tUSD8 value with up to 6 decimals.')
+
+if (!amount || amount > MAX_AMOUNT) {
+  return fail(400, 'Amount must be a positive payment value with up to 6 decimals.')
+}
+
+// Existing clients that omit chainId continue using QDay.
+const chainId = b.chainId === undefined ? QDAY_CHAIN_ID : b.chainId
+
+if (
+  typeof chainId !== 'number' ||
+  (chainId !== QDAY_CHAIN_ID && chainId !== QMS_CHAIN_ID)
+) {
+  return fail(400, 'Unsupported payment network.')
+}
+
+// The server selects the token. Never accept a client-supplied token address.
+const tokenAddress =
+  chainId === QMS_CHAIN_ID ? QMS_TOKEN.address : TUSD8_ADDRESS
     const now = Date.now()
     const expiresAt = typeof b.expiresAt === 'number' ? b.expiresAt : 0
     if (!(expiresAt > now + 60_000 && expiresAt <= now + 365 * DAY)) return fail(400, 'Expiry must be between 1 minute and 365 days from now.')
@@ -127,9 +161,35 @@ async function handle(req: Request): Promise<Response> {
     const create = db.transaction(() => {
       const next = db.query<{ n: number }, [string]>('SELECT COALESCE(MAX(number), 0) + 1 AS n FROM invoices WHERE merchant = ?').get(merchant)?.n ?? 1
       db.query(
-        `INSERT INTO invoices (ref, merchant, number, customer_name, customer_email, description, amount, status, created_at, expires_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).run(ref, merchant, next, customerName, email, description, Number(amount), status, now, expiresAt)
+  `INSERT INTO invoices (
+    ref,
+    merchant,
+    number,
+    customer_name,
+    customer_email,
+    description,
+    amount,
+    status,
+    created_at,
+    expires_at,
+    chain_id,
+    token_address
+  )
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+).run(
+  ref,
+  merchant,
+  next,
+  customerName,
+  email,
+  description,
+  Number(amount),
+  status,
+  now,
+  expiresAt,
+  chainId,
+  tokenAddress,
+)
     })
     create()
     const inv = getInvoiceByRef(ref)
@@ -179,7 +239,7 @@ async function handle(req: Request): Promise<Response> {
         return json({ state: out.state, message: out.state === 'pending' ? out.message : 'Payment verified onchain.', invoice: view })
       } catch (e) {
         console.error('[payments]', e)
-        return fail(502, 'Could not reach the QDay RPC to verify this payment. Try again shortly.')
+        return fail(502, 'Could not reach the selected network RPC to verify this payment. Try again shortly.')
       }
     }
   }
